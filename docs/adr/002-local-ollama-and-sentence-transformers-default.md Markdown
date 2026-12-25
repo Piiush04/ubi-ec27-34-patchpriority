@@ -1,0 +1,18 @@
+# ADR-002: Local Ollama LLM and sentence-transformers Embeddings by Default
+
+- **Status:** Accepted
+- **Date:** 2026-12-15
+
+## Context
+The RAG assistant and Patch Planning Agent require text embeddings and LLM generation without requiring paid APIs or sending sensitive vulnerability/inventory context to external third-party endpoints.
+
+## Options Considered
+1. **Local Ollama LLM + Local `sentence-transformers` Embeddings (Default):** Run a small local instruct model via Ollama and compute embeddings locally via `sentence-transformers`, with optional hosted API configuration via environment variables.
+2. **Paid / External Hosted LLM & Embedding APIs Only:** Rely exclusively on external cloud APIs.
+
+## Decision
+Default to **local Ollama** for LLM inference and **local `sentence-transformers`** for embeddings, configurable via environment variables.
+
+## Trade-offs & Consequences
+- **Pros:** Zero API cost, no external data leakage, and works offline/locally once models are pulled.
+- **Cons:** Local CPU/RAM speed depends on host hardware and model size, so a compact model and clear timeouts/step limits are required.

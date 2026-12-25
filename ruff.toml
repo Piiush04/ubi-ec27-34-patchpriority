@@ -1,2 +1,4 @@
 [lint.isort]
 known-first-party = ["app"]
+[lint]
+ignore = ["B008"]

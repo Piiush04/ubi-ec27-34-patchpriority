@@ -1,0 +1,18 @@
+# ADR-001: Unified PostgreSQL 16 with pgvector for Relational and Vector Data
+
+- **Status:** Accepted
+- **Date:** 2026-12-15
+
+## Context
+PatchPriority needs relational tables (`cves`, `kev`, `assets`, `findings`, `risk_scores`, `patch_plans`, `users`, `audit_log`, `quality_checks`) alongside vector embeddings (`embeddings`) for RAG over CVEs, KEV actions, and patch policies, while running reliably under local Docker Compose within an 8 GB RAM budget.
+
+## Options Considered
+1. **PostgreSQL 16 + pgvector (Single Database):** Store both relational entities and embedding vectors in the existing `pgvector/pgvector:pg16` container.
+2. **Separate Vector Database (e.g., Qdrant/Chroma/Weaviate) + PostgreSQL:** Run a second database service dedicated to embeddings.
+
+## Decision
+Use **PostgreSQL 16 with `pgvector`** as the single database for both structured data and vector retrieval.
+
+## Trade-offs & Consequences
+- **Pros:** Fewer containers and ports to manage in Docker Compose, lower RAM overhead, ACID consistency between relational records and embeddings, and simpler SQL/Python queries.
+- **Cons:** At very large web-scale (tens of millions of vectors), a dedicated vector engine can offer specialized tuning, though for this challenge's scale `pgvector` is more than sufficient.
