@@ -1,35 +1,199 @@
-# PatchPriority (UBI-EC27-34)
-
-Vulnerability prioritisation and patch planner. See docs/ for design notes.
-
-## Run
-```
-cp .env.example .env      # then edit the dummy values
-docker compose up --build
-```
-- API docs: http://localhost:8000/docs
-- Health:   http://localhost:8000/health
-- Frontend: http://localhost:5173
-
-Run the pipeline on demand: `docker compose --profile pipeline run --rm pipeline`
-
-## Test
-```
-pip install -r backend/requirements.txt pytest pytest-cov httpx ruff
-pytest
-```
 # PatchPriority (`UBI-EC27-34`) — Vulnerability Prioritisation & Patch Planner
 
-PatchPriority combines NVD CVE 2.0 records, CISA Known Exploited Vulnerabilities (KEV), and synthetic asset/finding data to prioritize vulnerabilities by real exploitation and asset risk, draft SLA-aware patch plans via an agent, and enforce Change Advisory Board (CAB) approval with audit logging[cite: 6, 7, 8, 9].
+PatchPriority combines **NVD CVE 2.0** records, **CISA's Known Exploited Vulnerabilities (KEV)** catalog, and a seeded synthetic asset/finding inventory to prioritise vulnerabilities by real exploitation risk and business criticality, draft SLA-compliant patch plans with an AI agent, and enforce human **CAB (Change Advisory Board)** approval with an immutable audit trail.
+
+---
+
+## Business Problem, Users & KPIs
+
+- **Problem:** Vulnerability scanners emit thousands of findings. Patching purely by CVSS misses actively exploited vulnerabilities on critical internet-facing assets, and manual patch planning is slow and inconsistent.
+- **Intended users:** Security operations analysts (`user` role) and CAB approvers (`approver` role).
+- **Measurable KPIs (verified in this repo):**
+  - Dashboard load latency: **`515 ms`** sequential across KPI + chart + page-20 queries (target: `< 2,000 ms`, **AC-06**).
+  - RAG evaluation (15 questions, 3 unanswerable): **`100.0%` retrieval hit rate**, **`0.9583` MRR**, **`100.0%` answer correctness**, **`100.0%` unanswerable decline rate**, **`100.0%` citation validity** (**AC-12**).
+  - Backend automated test suite: **`149/149` passing** (approx. **`79%+`** line coverage vs `>= 60%` target, **AC-09**).
+  - Data pipeline quality checks: **`7/7` passing** on the latest run (`35` persisted rows across 5 runs).
+- **Assumptions:** Public vulnerability feeds (`NVD`, `CISA KEV`) are combined with seeded synthetic internal assets (`500`) and scanner findings (`10,000`). No real personal or confidential data is used.
+- **Out of Scope (deferred):** Good-to-have (`FR-G01–G03`: SLA breach tracking, vendor rollups, exception requests) and stretch goals (`FR-S01–S02`: EPSS integration, change calendar conflicts).
+
+---
 
 ## Tech Stack
-- **Frontend:** React + Vite
-- **Backend:** FastAPI (Python), SQLAlchemy, Pydantic
-- **Database:** PostgreSQL 16 + `pgvector`
-- **AI / Data:** Local Ollama, `sentence-transformers`, LangGraph, Bronze/Silver/Gold pipeline[cite: 8, 9, 10]
-- **DevOps:** Docker Compose, GitHub Actions CI, Ruff[cite: 10]
+
+- **Frontend:** React 18 + Vite 5, `react-router-dom` 7, `recharts` 3, responsive CSS (`375 px` & `1280 px`)
+- **Backend:** FastAPI (Python 3.12), Pydantic v2, **`psycopg` 3** (`ConnectionPool` with `dict_row`), `PyJWT`, `pwdlib` (Argon2)
+- **Database:** PostgreSQL 16 + **`pgvector`** (unified relational + vector store)
+- **Data Pipeline:** Python Bronze → Silver → Gold pipeline (`pipelines/`), seeded synthetic generator, persisted data quality checks
+- **RAG:** `sentence-transformers/all-MiniLM-L6-v2` (384-d, CPU) + `pgvector` HNSW cosine search + local **Ollama** (`qwen2.5:3b`, `temperature=0.0`) + direct SQL exact-CVE routing
+- **Agentic AI:** **Pure Python tool-calling loop over Ollama's native `/api/chat` tools API** (4 allowlisted tools, `max_steps=6`, `timeout_seconds=180`, trace stored in `agent_runs`)
+- **DevOps & Quality:** Docker Compose, GitHub Actions CI (`ruff` + `pytest` coverage + Docker builds)
+
+---
+
+## Repository Structure
+
+```text
+├── frontend/     # React (Vite) SPA — Login, Dashboard, Finding Detail, Patch Plans, Approvals, Chat
+├── backend/      # FastAPI API, Pydantic schemas, RAG & auth services, Dockerfile
+├── ai/           # Patch Planning Agent loop (agent.py) and 4 tools (tools.py)
+├── pipelines/    # NVD/KEV ingestion, synthetic data, Bronze/Silver/Gold, risk scoring
+├── infra/        # PostgreSQL + pgvector schema initialization (init.sql)
+├── docs/         # ER diagram, 3 ADRs, implementation notes & plan
+└── tests/        # Backend, pipeline, agent unit tests + 15-question RAG evaluation
+```
+
+---
+
+## Datasets & Attribution
+
+| Dataset | Source URL | Licence / Usage | Volume Loaded | Notes |
+|---|---|---|---|---|
+| **NVD CVE API 2.0** | https://nvd.nist.gov/developers/vulnerabilities | Public domain (NIST / U.S. Gov) | `176,465` CVEs | Ingested with `>= 6s` delay without API key (**AC-05**). Raw data ignored in Git (`data/`). |
+| **CISA KEV Catalog** | https://www.cisa.gov/known-exploited-vulnerabilities-catalog | Public domain (CISA / U.S. Gov) | `490` KEV entries | Also mirrored at https://github.com/cisagov/kev-data. |
+| **Synthetic Assets & Findings** | Generated by `pipelines/synthetic_data.py` | Synthetic (seeded, reproducible) | `500` assets, `10,000` findings | Zero real/confidential corporate data. |
+| **Internal Patch Policies** | `backend/app/knowledge/patch_policies.md` | Project reference doc | `5` indexed chunks | Covers Risk Prioritisation, Remediation SLAs, Patch Plan Approval, Evidence Requirements. |
+
+- **Snapshot / download date:** December 2026 (`2026-12-21` latest quality-check run logged in `quality_checks`).
+
+---
 
 ## Setup & Run (Local Docker Compose)
-1. Copy `.env.example` to `.env` and set non-default secrets locally (never commit `.env`):
-   ```powershell
-   Copy-Item .env.example .env
+
+### Prerequisites
+- Docker Desktop / Docker Compose
+- Local **Ollama** running on host port `11434` with `qwen2.5:3b` pulled:
+  ```powershell
+  ollama pull qwen2.5:3b
+  ```
+
+### 1. Configure environment
+```powershell
+Copy-Item .env.example .env
+# Edit .env and set POSTGRES_PASSWORD and a strong JWT_SECRET locally (never commit .env).
+```
+
+### 2. Start PostgreSQL, Backend & Frontend
+```powershell
+docker compose up -d --build
+```
+- **Frontend UI:** http://localhost:5173
+- **Swagger / OpenAPI Docs:** http://localhost:8000/docs
+- **Health Checks:** http://localhost:8000/health and http://localhost:8000/health/db
+
+### 3. Seed demo accounts (clean clone)
+No hardcoded passwords are stored in the repository. Pass them via environment variables (or enter interactively when prompted):
+```powershell
+docker compose exec -e DEMO_USER_PASSWORD="<user-pass>" -e DEMO_APPROVER_PASSWORD="<approver-pass>" backend python -m app.seed_users
+```
+Default emails created: `analyst@patchpriority.local` (`user`) and `approver@patchpriority.local` (`approver`).
+
+### 4. Run the Data Pipeline (on demand)
+```powershell
+docker compose --profile pipeline run --rm pipeline
+```
+*(Enforces `>= 6s` delay per request when `NVD_API_KEY` is unset; re-running is idempotent and logs results to `quality_checks`.)*
+
+### 5. Index RAG Knowledge Corpus
+```powershell
+docker compose exec backend python -m app.services.knowledge_ingestion
+```
+
+---
+
+## Key API Endpoints & Spec Mapping
+
+| Capability | Implemented Endpoint | Auth / Role |
+|---|---|---|
+| Health | `GET /health`, `GET /health/db` | Public |
+| Auth (JSON + OAuth2) | `POST /api/auth/register`, `/login`, `/token`, `GET /api/auth/me` | Public / Bearer |
+| Findings (paginated + filters) | `GET /api/findings/?priority_tier=CRITICAL&status=OPEN&cve_id=...` | Public |
+| Finding Detail | `GET /api/findings/{finding_id}` | Public |
+| CVEs & Product Search | `GET /api/cves/?search=<product>`, `GET /api/cves/{cve_id}` | Public |
+| Assets | `GET /api/assets/`, `GET /api/assets/{asset_id}` | Public |
+| Pipeline Quality Checks | `GET /api/quality-checks/?latest_only=true` | Public |
+| RAG Assistant *(maps to PDF `POST /chat`)* | `POST /api/rag/query` | Authenticated |
+| Agent Draft Patch Plan | `POST /api/patch-plans/draft` | Authenticated (`user` / `approver`) |
+| Agent Run Trace | `GET /api/patch-plans/agent-runs/{run_id}` | Owner or `approver` |
+| Patch Plan Lifecycle | `GET/POST /api/patch-plans/`, `PUT /{id}`, `POST /{id}/submit` | Owner or `approver` |
+| CAB Approval Gate | `POST /api/patch-plans/{id}/approve`, `POST /{id}/reject` | **`approver` only** (`403` otherwise) |
+| Audit Trail | `GET /api/audit-logs/` | **`approver` only** (`403` otherwise) |
+
+---
+
+## RAG Architecture & Known Limitations
+
+- **Chunking:** `max_chars=1200`, `overlap=150`, deterministic SHA-256 `chunk_id` (`backend/app/services/knowledge_chunker.py`).
+- **Embeddings:** `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions, normalized, CPU).
+- **Hybrid 2-Path Retrieval (`backend/app/routers/rag.py`):**
+  1. **Exact CVE ID queries** bypass vector search and query PostgreSQL `cves` / `kev` directly (prevents semantic confusion between similar CVE IDs and checks per-field null/missing values).
+  2. **General & policy queries** use metadata-filtered `pgvector` HNSW cosine search (`ef_search=80`, `min_similarity=0.30`) + local Ollama `qwen2.5:3b` (`ANSWER:`-first prompt with trailing `INSUFFICIENT_EVIDENCE: false|true`) + server-side fail-closed citation validation.
+- **Known Limitation (`FR-M06` product lookup):** The assignment PDF lists *"Which findings affect product Y?"* as an example question. Product-level lookup is currently served deterministically via `GET /api/cves/?search=<product>` (and findings filters on the Dashboard), while `POST /api/rag/query` focuses on exact CVE/KEV records and patch policy documents. Combining structured product-to-finding joins directly into the RAG router is documented as a future enhancement.
+
+---
+
+## Testing & Linting
+
+```powershell
+# Backend, pipeline & agent unit tests + coverage
+backend\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing --cov-fail-under=60
+
+# Lint (matches GitHub Actions CI)
+backend\.venv\Scripts\python.exe -m ruff check backend tests ai
+
+# Frontend production build
+npm --prefix frontend run build
+
+# 15-question RAG evaluation (inside running Docker stack)
+docker compose run --rm --no-deps -e PYTHONPATH=/app -v "${PWD}/tests/evaluation:/eval/tests/evaluation" backend python /eval/tests/evaluation/run_rag_eval.py
+```
+
+---
+
+## Acceptance Criteria Traceability
+
+- **AC-01 / AC-02:** Risk score formula & KEV ranking rule tested in `tests/pipelines/test_risk_score.py`.
+- **AC-03:** SLA-compliant patch dates enforced deterministically by `compute_sla_patch_date()` (`tests/backend/test_agent_tools.py`).
+- **AC-04 / AC-11:** Server-side `401` (unauthenticated) & `403` (non-approver) enforced and tested; approvals logged in `audit_log`.
+- **AC-05:** `pipelines/ingest_nvd_kev.py` enforces `>= 6.0s` delay between public NVD calls with logged timestamps.
+- **AC-06:** Dashboard summary + page-20 API calls complete in `515 ms` sequentially (`< 2s`).
+- **AC-07:** Full stack starts via `docker compose up -d --build` using `.env.example` and `seed_users.py`.
+- **AC-08:** GitHub Actions CI runs `ruff check backend tests ai`, `pytest --cov-fail-under=60`, and Docker builds on push/PR.
+- **AC-09:** Line coverage exceeds 60% (`~79%`).
+- **AC-10:** Interactive OpenAPI/Swagger docs at `/docs`.
+- **AC-12:** 15-question evaluation report saved at `tests/evaluation/rag_eval_report.json` (`100%` hit, `100%` correctness, `100%` unanswerable declined, `100%` citation validity).
+- **AC-13:** Every agent run saves `tool_calls_trace` in `agent_runs` and is viewable in the Patch Plans UI.
+- **AC-14:** Zero secrets committed; `.env` ignored via `.gitignore`.
+
+---
+
+## Screenshots
+
+| View | Screenshot |
+|---|---|
+| Login | ![Login](docs/screenshots/01-login.png) |
+| Risk Dashboard (KPIs & Priority Chart) | ![Risk Dashboard](docs/screenshots/02-dashboard-kpis-chart.png) |
+| Pipeline Data Quality Checks (`7/7 PASSED`) | ![Quality Checks](docs/screenshots/03-dashboard-quality-checks.png) |
+| Prioritised Findings Table | ![Findings Table](docs/screenshots/04-findings-table.png) |
+| Finding Detail & Ask AI Shortcut | ![Finding Detail](docs/screenshots/05-finding-detail.png) |
+| RAG Assistant — Exact CVE + KEV Lookup | ![RAG Exact CVE](docs/screenshots/06-rag-exact-cve.png) |
+| RAG Assistant — Citations & Insufficient-Evidence Refusal | ![RAG Refusal](docs/screenshots/07-rag-citations-and-refusal.png) |
+| Patch Plan Workspace | ![Patch Plans](docs/screenshots/08-patch-plans-workspace.png) |
+| Patch Planning Agent Run Trace | ![Agent Trace](docs/screenshots/09-agent-run-trace.png) |
+| CAB Approvals & Audit Log (`approver` only) | ![CAB Approvals](docs/screenshots/10-cab-approvals-audit-log.png) |
+| Mobile Responsive View (`375 px`) | ![Mobile View](docs/screenshots/11-mobile-dashboard-375px.png) |
+| OpenAPI / Swagger Docs (`/docs`) | ![Swagger Docs](docs/screenshots/12-swagger-openapi-docs.png) |
+
+## AI Assistance & Acknowledgements
+
+- **AI coding assistants used:**
+  - **ChatGPT / Gemini :** Used for debugging guidance, architecture review, prompt-engineering analysis, unit-test scaffolding, documentation formatting, diagram generation, and final QA review across RAG, Agent, Frontend, and Runbook preparation.
+  - All generated or edited code, SQL queries, tests, and documentation were reviewed, validated locally via `pytest`, `ruff`, `vite build`, Docker Compose, and live API/UI checks.
+- **External datasets & open-source references acknowledged:**
+  - **NIST National Vulnerability Database (NVD CVE API 2.0):** https://nvd.nist.gov/developers/vulnerabilities (public domain)
+  - **CISA Known Exploited Vulnerabilities (KEV) Catalog:** https://www.cisa.gov/known-exploited-vulnerabilities-catalog and https://github.com/cisagov/kev-data (public domain)
+  - **Open-source libraries & tools:** FastAPI, Pydantic, `psycopg` 3, PostgreSQL 16, `pgvector`, `sentence-transformers` (`all-MiniLM-L6-v2`), Ollama (`qwen2.5:3b`), React, Vite, `react-router-dom`, Recharts, Docker Compose, pytest, Ruff.
+
+## Deployment Notes
+
+- Local Docker Compose is the primary verified runtime (no paid cloud services required).
+- For optional cloud deployment, run PostgreSQL (`pgvector`), deploy the `backend` (`docker build -f backend/Dockerfile .`) and `frontend` (`docker build ./frontend`) containers with environment variables configured via secrets, and point `OLLAMA_BASE_URL` at a reachable Ollama instance.

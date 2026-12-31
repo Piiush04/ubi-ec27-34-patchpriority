@@ -1,9 +1,9 @@
 ## Overview
 ER diagram **PatchPriority** and Relationships:
 - **Vulnerability & Asset Layer (`cves`, `kev`, `assets`, `findings`)**: NVD CVEs, CISA KEV catalog, 500 synthetic assets, and 10,000 scanner findings.
-- **Prioritization & Patch Planning Layer (`risk_scores`, `patch_plans`, `patch_plan_items`)**:  finding ka risk score aur priority tier (`CRITICAL` 3d, `HIGH` 7d, `MEDIUM` 30d, `LOW` 90d), jisse Patch Planning Agent draft patch plans banata hai.
-- **Auth, Approval & Audit Layer (`users`, `audit_log`, `agent_runs`)**: JWT/RBAC users (`user`, `approver`), agent execution traces, aur har approval/rejection/status change ka audit trail.
-- **RAG & Data Quality Layer (`embeddings`, `quality_checks`)**: Local embeddings (`pgvector`) aur pipeline data quality check results.
+- **Prioritization & Patch Planning Layer (`risk_scores`, `patch_plans`, `patch_plan_items`)**: Stores each finding's risk score and priority tier (`CRITICAL` 3d, `HIGH` 7d, `MEDIUM` 30d, `LOW` 90d), which the Patch Planning Agent uses to draft patch plans.
+- **Auth, Approval & Audit Layer (`users`, `audit_log`, `agent_runs`)**: JWT/RBAC users (`user`, `approver`), agent execution traces, and an audit trail for every approval, rejection, and status change.
+- **RAG & Data Quality Layer (`embeddings`, `quality_checks`)**: Local embeddings (`pgvector`) and pipeline data quality check results.
 
 
 ## Mermaid ER Diagram
