@@ -3,9 +3,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.database import get_db
 from app.schemas import (
+    AgentRunOut,
     ErrorResponse,
     PatchPlanCreate,
     PatchPlanDecision,
+    PatchPlanDraftRequest,
+    PatchPlanDraftResponse,
     PatchPlanListResponse,
     PatchPlanOut,
     PatchPlanUpdate,
@@ -14,6 +17,7 @@ from app.security import get_current_user, require_approver
 from app.services.patch_plan_service import (
     create_patch_plan_service,
     decide_patch_plan_service,
+    draft_patch_plan_with_agent_service,
     submit_patch_plan_service,
     update_patch_plan_service,
 )
@@ -141,6 +145,65 @@ def create_patch_plan(
     plan_id = create_patch_plan_service(data, current_user, conn)
 
     return get_patch_plan(plan_id, current_user, conn)
+
+@router.get(
+    "/agent-runs/{run_id}",
+    response_model = AgentRunOut,
+    responses={**UNAUTHORIZED, **NOT_FOUND}
+)
+def get_agent_run(
+    run_id: str,
+    current_user=Depends(get_current_user),
+    conn=Depends(get_db),
+):
+    row = conn.execute(
+        """
+        SELECT run_id, requested_by_user_id, status, step_count,
+               tool_calls_trace, final_recommendation, started_at, finished_at
+        FROM agent_runs
+        WHERE run_id = %s
+        """,
+        (run_id,),
+    ).fetchone()
+
+    if row is None:
+        raise HTTPException(status_code=404, detail="Agent run not found")
+
+    if (
+        current_user["role"] != "approver"
+        and row["requested_by_user_id"] != current_user["user_id"]
+    ):
+        raise HTTPException(status_code=404, detail="Agent run not found")
+
+    return row
+
+@router.post(
+    "/draft",
+    response_model = PatchPlanDraftResponse,
+    status_code=201,
+    responses={**UNAUTHORIZED},
+)
+
+def draft_patch_plan(
+    request: PatchPlanDraftRequest,
+    current_user= Depends(get_current_user),
+    conn=Depends(get_db),
+):
+    run_id, plan_id = draft_patch_plan_with_agent_service(
+        goal=request.goal,
+        top_n=request.top_n,
+        title=request.title,
+        current_user = current_user,
+        conn= conn,
+    )
+
+    agent_run = get_agent_run(run_id, current_user, conn)
+    patch_plan=get_patch_plan(plan_id, current_user, conn) if plan_id else None
+
+    return {
+        "agent_run": agent_run,
+        "patch_plan": patch_plan
+    }
 
 @router.get(
     "/{plan_id}",

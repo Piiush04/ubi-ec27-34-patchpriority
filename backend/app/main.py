@@ -10,7 +10,16 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.database import pool
 from app.logging_config import setup_logging
-from app.routers import assets, audit_logs, auth, cves, findings, patch_plans
+from app.routers import (
+    assets,
+    audit_logs,
+    auth,
+    cves,
+    findings,
+    patch_plans,
+    quality_checks,
+    rag,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -113,6 +122,8 @@ app.include_router(findings.router, prefix="/api")
 app.include_router(patch_plans.router, prefix="/api")
 app.include_router(audit_logs.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
+app.include_router(rag.router, prefix="/api")
+app.include_router(quality_checks.router, prefix="/api")
 
 @app.get("/health")
 def health():

@@ -1,8 +1,11 @@
+from datetime import UTC, date, datetime, timedelta
 from uuid import uuid4
 
 from fastapi import HTTPException
 from psycopg.types.json import Jsonb
 
+from ai.agent import run_patch_planning_agent
+from ai.tools import get_top_findings
 from app.schemas import PatchPlanCreate
 
 
@@ -192,3 +195,94 @@ def decide_patch_plan_service(plan_id, decision, current_user, conn, approve=Tru
                 Jsonb({"remarks": decision.remarks}),
             ),
         )
+
+
+def compute_sla_patch_date(sla_days: int, base_date: date | None = None) -> date: 
+    start = base_date or date.today()
+    return start+timedelta(days=max(1, int(sla_days)))
+
+
+def draft_patch_plan_with_agent_service(
+    goal: str,
+    top_n: int,
+    title: str | None,
+    current_user: dict,
+    conn,
+):
+    started_at = datetime.now(UTC)
+    run_id = str(uuid4())
+    user_id = current_user["user_id"]
+
+    result = run_patch_planning_agent(
+        conn=conn,
+        user_goal=goal,
+    )
+
+    with conn.transaction():
+        conn.execute(
+            """
+            INSERT INTO agent_runs (
+                run_id,
+                requested_by_user_id,
+                status,
+                step_count,
+                tool_calls_trace,
+                final_recommendation,
+                started_at,
+                finished_at
+            )
+            VALUES (%s, %s, %s, %s, %s, %s,%s, clock_timestamp())
+            """,
+            (
+                run_id,
+                user_id,
+                result["status"],
+                result["step_count"],
+                Jsonb(result["tool_calls_trace"]),
+                result["final_recommendation"],
+                started_at
+            ),
+        )
+
+        plan_id = None
+        if result["status"] == "COMPLETED":
+            findings = get_top_findings(conn, n=top_n)
+            if findings:
+                plan_id = str(uuid4())
+                plan_title = (title or "").strip() or f"Agent Draft Patch Plan({date.today().isoformat()})"
+
+                conn.execute(
+                    """
+                    INSERT INTO patch_plans (
+                        plan_id,
+                        title,
+                        status,
+                        agent_run_id,
+                        created_by_user_id
+                    )
+                    VALUES (%s, %s, 'DRAFT', %s, %s)
+                    """,
+                    (plan_id, plan_title, run_id, user_id),
+                )
+
+                with conn.cursor() as cur:
+                    cur.executemany(
+                        """
+                        INSERT INTO patch_plan_items (
+                            plan_id,
+                            finding_id,
+                            planned_patch_date
+                        )
+                        VALUES (%s, %s, %s)
+                        """,
+                        [
+                            (
+                                plan_id,
+                                f["finding_id"],
+                                compute_sla_patch_date(f["sla_days"]),
+                            )
+                            for f in findings
+                        ],
+                    )
+
+    return run_id, plan_id

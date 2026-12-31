@@ -139,3 +139,67 @@ class UserCreate(BaseModel):
 class UserLogin(BaseModel):
     email: str
     password: str
+
+class RAGQueryRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=2000)
+    top_k: int = Field(default=5, ge=1, le=10)
+
+class RAGSource(BaseModel):
+    citation_id: str
+    source_type: str
+    record_id: str
+    section_ref: str
+    similarity: float
+    excerpt: str
+
+class RAGQueryResponse(BaseModel):
+    question: str
+    answer: str
+    insufficient_evidence: bool
+    sources: list[RAGSource]
+
+class PatchPlanDraftRequest(BaseModel):
+    goal: str = Field(
+        default = "Inspect the top open findings and patch policy SLAs, then recommend a draft patch plan",
+        min_length=5,
+        max_length=1000
+    )
+    top_n: int = Field(default=5, ge=1, le=20)
+    title: str | None = Field(default=None, max_length=200)
+
+
+class AgentRunOut(BaseModel):
+    run_id: str
+    requested_by_user_id: str | None
+    status: str
+    step_count: int
+    tool_calls_trace: list[dict]
+    final_recommendation: str | None
+    started_at: datetime
+    finished_at: datetime | None
+
+class PatchPlanDraftResponse(BaseModel):
+    agent_run: AgentRunOut
+    patch_plan: PatchPlanOut | None=None
+
+
+class QualityCheckOut(BaseModel):
+    check_id: str
+    run_id: str
+    check_name: str
+    target_table: str
+    passed: bool
+    failed_count: int
+    details: str | None
+    checked_at: datetime
+
+
+class QualityCheckListResponse(BaseModel):
+    latest_run_id: str | None
+    passed_count: int
+    failed_count: int
+    all_passed: bool
+    items: list[QualityCheckOut]
+    total: int
+    limit: int
+    offset: int

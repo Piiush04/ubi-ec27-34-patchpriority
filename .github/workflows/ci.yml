@@ -12,13 +12,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r backend/requirements.txt -r pipelines/requirements.txt pytest pytest-cov httpx ruff
-      - run: ruff check backend tests
+      - run: ruff check backend tests ai
       - run: pytest --cov=app --cov-report=term-missing --cov-fail-under=60
 
   docker-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build ./backend
+      - run: docker build -f backend/Dockerfile .
       - run: docker build ./frontend
       - run: docker build ./pipelines
