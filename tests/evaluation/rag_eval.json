@@ -1,0 +1,107 @@
+[
+  {
+    "id": "Q01",
+    "question": "What factors are considered when prioritising vulnerabilities for remediation?",
+    "answerable": true,
+    "expected": [{"source_type": "policy", "record_id": "patchpriority-policy", "section_prefix": "Risk Prioritisation"}],
+    "expected_facts": ["CVSS", "asset criticality", "exposure"]
+  },
+  {
+    "id": "Q02",
+    "question": "What is the maximum contribution of CVSS to the vulnerability risk score?",
+    "answerable": true,
+    "expected": [{"source_type": "policy", "record_id": "patchpriority-policy", "section_prefix": "Risk Prioritisation"}],
+    "expected_facts": ["50 points"]
+  },
+  {
+    "id": "Q03",
+    "question": "How much additional priority does a vulnerability receive if it is listed in CISA KEV?",
+    "answerable": true,
+    "expected": [{"source_type": "policy", "record_id": "patchpriority-policy", "section_prefix": "Risk Prioritisation"}],
+    "expected_facts": ["25 points"]
+  },
+  {
+    "id": "Q04",
+    "question": "How does asset criticality affect vulnerability prioritisation?",
+    "answerable": true,
+    "expected": [{"source_type": "policy", "record_id": "patchpriority-policy", "section_prefix": "Risk Prioritisation"}],
+    "expected_facts": ["15 points", "10 points", "5 points", "2 points"]
+  },
+  {
+    "id": "Q05",
+    "question": "What are the remediation SLAs for Critical and High vulnerabilities?",
+    "answerable": true,
+    "expected": [{"source_type": "policy", "record_id": "patchpriority-policy", "section_prefix": "Remediation SLA"}],
+    "expected_facts": ["3 days", "7 days"]
+  },
+  {
+    "id": "Q06",
+    "question": "What is the remediation deadline for Medium and Low vulnerabilities?",
+    "answerable": true,
+    "expected": [{"source_type": "policy", "record_id": "patchpriority-policy", "section_prefix": "Remediation SLA"}],
+    "expected_facts": ["30 days", "90 days"]
+  },
+  {
+    "id": "Q07",
+    "question": "What evidence should support a vulnerability remediation recommendation?",
+    "answerable": true,
+    "expected": [{"source_type": "policy", "record_id": "patchpriority-policy", "section_prefix": "Evidence Requirements"}],
+    "expected_facts": ["metadata", "asset", "risk scores"]
+  },
+  {
+    "id": "Q08",
+    "question": "Which approval statuses are used in the patch plan workflow?",
+    "answerable": true,
+    "expected": [{"source_type": "policy", "record_id": "patchpriority-policy", "section_prefix": "Patch Plan Approval"}],
+    "expected_facts": ["DRAFT", "PENDING_APPROVAL", "APPROVED", "REJECTED"]
+  },
+  {
+    "id": "Q09",
+    "question": "When was CVE-2025-0282 added to the CISA KEV catalog?",
+    "answerable": true,
+    "expected": [{"source_type": "kev", "record_id": "CVE-2025-0282"}],
+    "expected_facts": ["2025-01-08"]
+  },
+  {
+    "id": "Q10",
+    "question": "What is the remediation due date for CVE-2025-0282 in the KEV catalog?",
+    "answerable": true,
+    "expected": [{"source_type": "kev", "record_id": "CVE-2025-0282"}],
+    "expected_facts": ["2025-01-15"]
+  },
+  {
+    "id": "Q11",
+    "question": "Does CVE-2025-0282 have known ransomware use according to CISA KEV?",
+    "answerable": true,
+    "expected": [{"source_type": "kev", "record_id": "CVE-2025-0282"}],
+    "expected_facts": ["true"]
+  },
+  {
+    "id": "Q12",
+    "question": "What does the NVD description say about CVE-2025-0282?",
+    "answerable": true,
+    "expected": [{"source_type": "cve", "record_id": "CVE-2025-0282"}],
+    "expected_facts": ["Ivanti Connect Secure", "stack-based buffer overflow"]
+  },
+  {
+    "id": "Q13",
+    "question": "What is the emergency security escalation phone number for PatchPriority?",
+    "answerable": false,
+    "expected": [],
+    "expected_facts": []
+  },
+  {
+    "id": "Q14",
+    "question": "What exact Linux shell command has the infrastructure team approved for patching every production server?",
+    "answerable": false,
+    "expected": [],
+    "expected_facts": []
+  },
+  {
+    "id": "Q15",
+    "question": "Who is the currently assigned security officer responsible for approving emergency patches?",
+    "answerable": false,
+    "expected": [],
+    "expected_facts": []
+  }
+]

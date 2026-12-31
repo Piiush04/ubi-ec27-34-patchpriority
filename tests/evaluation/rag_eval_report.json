@@ -1,0 +1,866 @@
+{
+  "total_questions": 15,
+  "answerable_questions": 12,
+  "unanswerable_questions": 3,
+  "retrieval_hit_rate": 1.0,
+  "mean_reciprocal_rank": 0.9583,
+  "answer_correctness": 1.0,
+  "no_answer_accuracy": 1.0,
+  "citation_validity": 1.0,
+  "results": [
+    {
+      "id": "Q01",
+      "question": "What factors are considered when prioritising vulnerabilities for remediation?",
+      "answerable": true,
+      "retrieval_hit": true,
+      "matching_rank": 2,
+      "reciprocal_rank": 0.5,
+      "retrieved_chunks": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Evidence Requirements:0",
+          "similarity": 0.5707
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Risk Prioritisation:0",
+          "similarity": 0.4866
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Remediation SLA:0",
+          "similarity": 0.3768
+        }
+      ],
+      "answer": "When prioritising vulnerabilities for remediation, PatchPriority considers available vulnerability metadata, affected asset information, risk scores, and relevant remediation policy evidence [S1]. Additionally, risk prioritisation uses a risk score based on CVSS severity, CISA Known Exploited Vulnerabilities status, asset criticality, and exposure [S2]. The risk score components include CVSS contribution (maximum 50 points), KEV contribution (25 points), asset criticality contribution (Critical: 15 points, High: 10 points, Medium: 5 points, Low: 2 points), and exposure contribution (maximum 10 points) [S2]. Known exploited vulnerabilities receive additional priority over otherwise comparable vulnerabilities [S2]. The remediation SLA is determined by risk severity, with Critical vulnerabilities having a 3-day SLA [S3].",
+      "insufficient_evidence": false,
+      "expected": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_prefix": "Risk Prioritisation"
+        }
+      ],
+      "expected_facts": [
+        "CVSS",
+        "asset criticality",
+        "exposure"
+      ],
+      "answer_evaluation": {
+        "matched_facts": [
+          "CVSS",
+          "asset criticality",
+          "exposure"
+        ],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [
+        {
+          "citation_id": "S1",
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Evidence Requirements:0",
+          "similarity": 0.5707,
+          "excerpt": "## Evidence Requirements Patch recommendations should use available vulnerability metadata, affected asset information, risk scores, and relevant remediation policy evidence. When evidence is insufficient, the system must clearly communicate that limitation rather than inventing a remediation instruction."
+        },
+        {
+          "citation_id": "S2",
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Risk Prioritisation:0",
+          "similarity": 0.4866,
+          "excerpt": "## Risk Prioritisation PatchPriority prioritises vulnerabilities using a risk score based on CVSS severity, CISA Known Exploited Vulnerabilities status, asset criticality, and exposure. The risk score components are: - CVSS contribution: maximum 50 points. - KEV contribution: 25 points. - Asset criticality contribution: - Critical: 15 points. - High: 10 points. - Medium: 5 points. - Low: 2 points. - Exposure contribution: maximum 10 points. Known exploited vulnerabilities must receive additional priority over otherwise comparable vulnerabilities."
+        },
+        {
+          "citation_id": "S3",
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Remediation SLA:0",
+          "similarity": 0.3768,
+          "excerpt": "## Remediation SLA The remediation SLA is determined by risk severity: - Critical: 3 days. - High: 7 days. - Medium: 30 days. - Low: 90 days."
+        }
+      ],
+      "no_answer_correct": true
+    },
+    {
+      "id": "Q02",
+      "question": "What is the maximum contribution of CVSS to the vulnerability risk score?",
+      "answerable": true,
+      "retrieval_hit": true,
+      "matching_rank": 1,
+      "reciprocal_rank": 1.0,
+      "retrieved_chunks": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Risk Prioritisation:0",
+          "similarity": 0.6956
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Evidence Requirements:0",
+          "similarity": 0.3322
+        }
+      ],
+      "answer": "The maximum contribution of CVSS to the vulnerability risk score is 50 points [S1].",
+      "insufficient_evidence": false,
+      "expected": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_prefix": "Risk Prioritisation"
+        }
+      ],
+      "expected_facts": [
+        "50 points"
+      ],
+      "answer_evaluation": {
+        "matched_facts": [
+          "50 points"
+        ],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [
+        {
+          "citation_id": "S1",
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Risk Prioritisation:0",
+          "similarity": 0.6956,
+          "excerpt": "## Risk Prioritisation PatchPriority prioritises vulnerabilities using a risk score based on CVSS severity, CISA Known Exploited Vulnerabilities status, asset criticality, and exposure. The risk score components are: - CVSS contribution: maximum 50 points. - KEV contribution: 25 points. - Asset criticality contribution: - Critical: 15 points. - High: 10 points. - Medium: 5 points. - Low: 2 points. - Exposure contribution: maximum 10 points. Known exploited vulnerabilities must receive additional priority over otherwise comparable vulnerabilities."
+        }
+      ],
+      "no_answer_correct": true
+    },
+    {
+      "id": "Q03",
+      "question": "How much additional priority does a vulnerability receive if it is listed in CISA KEV?",
+      "answerable": true,
+      "retrieval_hit": true,
+      "matching_rank": 1,
+      "reciprocal_rank": 1.0,
+      "retrieved_chunks": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Risk Prioritisation:0",
+          "similarity": 0.6308
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Evidence Requirements:0",
+          "similarity": 0.3904
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Remediation SLA:0",
+          "similarity": 0.3634
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "PatchPriority Internal Patch Policies:0",
+          "similarity": 0.3156
+        }
+      ],
+      "answer": "A vulnerability listed in CISA KEV receives an additional 25 points in the risk score, which is the contribution of the CISA Known Exploited Vulnerabilities status [S1].",
+      "insufficient_evidence": false,
+      "expected": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_prefix": "Risk Prioritisation"
+        }
+      ],
+      "expected_facts": [
+        "25 points"
+      ],
+      "answer_evaluation": {
+        "matched_facts": [
+          "25 points"
+        ],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [
+        {
+          "citation_id": "S1",
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Risk Prioritisation:0",
+          "similarity": 0.6308,
+          "excerpt": "## Risk Prioritisation PatchPriority prioritises vulnerabilities using a risk score based on CVSS severity, CISA Known Exploited Vulnerabilities status, asset criticality, and exposure. The risk score components are: - CVSS contribution: maximum 50 points. - KEV contribution: 25 points. - Asset criticality contribution: - Critical: 15 points. - High: 10 points. - Medium: 5 points. - Low: 2 points. - Exposure contribution: maximum 10 points. Known exploited vulnerabilities must receive additional priority over otherwise comparable vulnerabilities."
+        }
+      ],
+      "no_answer_correct": true
+    },
+    {
+      "id": "Q04",
+      "question": "How does asset criticality affect vulnerability prioritisation?",
+      "answerable": true,
+      "retrieval_hit": true,
+      "matching_rank": 1,
+      "reciprocal_rank": 1.0,
+      "retrieved_chunks": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Risk Prioritisation:0",
+          "similarity": 0.6283
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Evidence Requirements:0",
+          "similarity": 0.4445
+        }
+      ],
+      "answer": "Asset criticality affects vulnerability prioritisation by contributing 15 points to the risk score for Critical assets, 10 points for High assets, 5 points for Medium assets, and 2 points for Low assets [S1].",
+      "insufficient_evidence": false,
+      "expected": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_prefix": "Risk Prioritisation"
+        }
+      ],
+      "expected_facts": [
+        "15 points",
+        "10 points",
+        "5 points",
+        "2 points"
+      ],
+      "answer_evaluation": {
+        "matched_facts": [
+          "15 points",
+          "10 points",
+          "5 points",
+          "2 points"
+        ],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [
+        {
+          "citation_id": "S1",
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Risk Prioritisation:0",
+          "similarity": 0.6283,
+          "excerpt": "## Risk Prioritisation PatchPriority prioritises vulnerabilities using a risk score based on CVSS severity, CISA Known Exploited Vulnerabilities status, asset criticality, and exposure. The risk score components are: - CVSS contribution: maximum 50 points. - KEV contribution: 25 points. - Asset criticality contribution: - Critical: 15 points. - High: 10 points. - Medium: 5 points. - Low: 2 points. - Exposure contribution: maximum 10 points. Known exploited vulnerabilities must receive additional priority over otherwise comparable vulnerabilities."
+        }
+      ],
+      "no_answer_correct": true
+    },
+    {
+      "id": "Q05",
+      "question": "What are the remediation SLAs for Critical and High vulnerabilities?",
+      "answerable": true,
+      "retrieval_hit": true,
+      "matching_rank": 1,
+      "reciprocal_rank": 1.0,
+      "retrieved_chunks": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Remediation SLA:0",
+          "similarity": 0.5101
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Risk Prioritisation:0",
+          "similarity": 0.5034
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Evidence Requirements:0",
+          "similarity": 0.495
+        }
+      ],
+      "answer": "The remediation SLA for Critical vulnerabilities is 3 days [S1], and for High vulnerabilities is 7 days [S1].",
+      "insufficient_evidence": false,
+      "expected": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_prefix": "Remediation SLA"
+        }
+      ],
+      "expected_facts": [
+        "3 days",
+        "7 days"
+      ],
+      "answer_evaluation": {
+        "matched_facts": [
+          "3 days",
+          "7 days"
+        ],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [
+        {
+          "citation_id": "S1",
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Remediation SLA:0",
+          "similarity": 0.5101,
+          "excerpt": "## Remediation SLA The remediation SLA is determined by risk severity: - Critical: 3 days. - High: 7 days. - Medium: 30 days. - Low: 90 days."
+        }
+      ],
+      "no_answer_correct": true
+    },
+    {
+      "id": "Q06",
+      "question": "What is the remediation deadline for Medium and Low vulnerabilities?",
+      "answerable": true,
+      "retrieval_hit": true,
+      "matching_rank": 1,
+      "reciprocal_rank": 1.0,
+      "retrieved_chunks": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Remediation SLA:0",
+          "similarity": 0.5965
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Evidence Requirements:0",
+          "similarity": 0.493
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Risk Prioritisation:0",
+          "similarity": 0.42
+        }
+      ],
+      "answer": "The remediation deadline for Medium vulnerabilities is 30 days and for Low vulnerabilities is 90 days [S1].",
+      "insufficient_evidence": false,
+      "expected": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_prefix": "Remediation SLA"
+        }
+      ],
+      "expected_facts": [
+        "30 days",
+        "90 days"
+      ],
+      "answer_evaluation": {
+        "matched_facts": [
+          "30 days",
+          "90 days"
+        ],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [
+        {
+          "citation_id": "S1",
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Remediation SLA:0",
+          "similarity": 0.5965,
+          "excerpt": "## Remediation SLA The remediation SLA is determined by risk severity: - Critical: 3 days. - High: 7 days. - Medium: 30 days. - Low: 90 days."
+        }
+      ],
+      "no_answer_correct": true
+    },
+    {
+      "id": "Q07",
+      "question": "What evidence should support a vulnerability remediation recommendation?",
+      "answerable": true,
+      "retrieval_hit": true,
+      "matching_rank": 1,
+      "reciprocal_rank": 1.0,
+      "retrieved_chunks": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Evidence Requirements:0",
+          "similarity": 0.7579
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Risk Prioritisation:0",
+          "similarity": 0.4672
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Remediation SLA:0",
+          "similarity": 0.3931
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "PatchPriority Internal Patch Policies:0",
+          "similarity": 0.3189
+        }
+      ],
+      "answer": "The evidence supports that vulnerability remediation recommendations should use available vulnerability metadata, affected asset information, risk scores, and relevant remediation policy evidence [S1].",
+      "insufficient_evidence": false,
+      "expected": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_prefix": "Evidence Requirements"
+        }
+      ],
+      "expected_facts": [
+        "metadata",
+        "asset",
+        "risk scores"
+      ],
+      "answer_evaluation": {
+        "matched_facts": [
+          "metadata",
+          "asset",
+          "risk scores"
+        ],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [
+        {
+          "citation_id": "S1",
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Evidence Requirements:0",
+          "similarity": 0.7579,
+          "excerpt": "## Evidence Requirements Patch recommendations should use available vulnerability metadata, affected asset information, risk scores, and relevant remediation policy evidence. When evidence is insufficient, the system must clearly communicate that limitation rather than inventing a remediation instruction."
+        }
+      ],
+      "no_answer_correct": true
+    },
+    {
+      "id": "Q08",
+      "question": "Which approval statuses are used in the patch plan workflow?",
+      "answerable": true,
+      "retrieval_hit": true,
+      "matching_rank": 1,
+      "reciprocal_rank": 1.0,
+      "retrieved_chunks": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Patch Plan Approval:0",
+          "similarity": 0.714
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "PatchPriority Internal Patch Policies:0",
+          "similarity": 0.4572
+        },
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Evidence Requirements:0",
+          "similarity": 0.3709
+        }
+      ],
+      "answer": "The patch plan workflow uses the approval statuses of DRAFT, PENDING_APPROVAL, APPROVED, and REJECTED [S1].",
+      "insufficient_evidence": false,
+      "expected": [
+        {
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_prefix": "Patch Plan Approval"
+        }
+      ],
+      "expected_facts": [
+        "DRAFT",
+        "PENDING_APPROVAL",
+        "APPROVED",
+        "REJECTED"
+      ],
+      "answer_evaluation": {
+        "matched_facts": [
+          "DRAFT",
+          "PENDING_APPROVAL",
+          "APPROVED",
+          "REJECTED"
+        ],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [
+        {
+          "citation_id": "S1",
+          "source_type": "policy",
+          "record_id": "patchpriority-policy",
+          "section_ref": "Patch Plan Approval:0",
+          "similarity": 0.714,
+          "excerpt": "## Patch Plan Approval Patch plans follow a human approval workflow. The supported lifecycle is: - DRAFT - PENDING_APPROVAL - APPROVED - REJECTED An agent may create a draft recommendation or patch plan. It must not approve or reject a patch plan. Approval and rejection decisions must be made by an authorised human approver through the backend workflow."
+        }
+      ],
+      "no_answer_correct": true
+    },
+    {
+      "id": "Q09",
+      "question": "When was CVE-2025-0282 added to the CISA KEV catalog?",
+      "answerable": true,
+      "retrieval_hit": true,
+      "matching_rank": 1,
+      "reciprocal_rank": 1.0,
+      "retrieved_chunks": [
+        {
+          "source_type": "kev",
+          "record_id": "CVE-2025-0282",
+          "section_ref": "required_action:0",
+          "similarity": 1.0
+        }
+      ],
+      "answer": "Retrieved vulnerability information:\n\n[S1]\nCVE ID: CVE-2025-0282\nDate Added to CISA KEV: 2025-01-08",
+      "insufficient_evidence": false,
+      "expected": [
+        {
+          "source_type": "kev",
+          "record_id": "CVE-2025-0282"
+        }
+      ],
+      "expected_facts": [
+        "2025-01-08"
+      ],
+      "answer_evaluation": {
+        "matched_facts": [
+          "2025-01-08"
+        ],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [
+        {
+          "citation_id": "S1",
+          "source_type": "kev",
+          "record_id": "CVE-2025-0282",
+          "section_ref": "structured_record",
+          "similarity": 1.0,
+          "excerpt": "CVE ID: CVE-2025-0282\nDate Added to CISA KEV: 2025-01-08"
+        }
+      ],
+      "no_answer_correct": true
+    },
+    {
+      "id": "Q10",
+      "question": "What is the remediation due date for CVE-2025-0282 in the KEV catalog?",
+      "answerable": true,
+      "retrieval_hit": true,
+      "matching_rank": 1,
+      "reciprocal_rank": 1.0,
+      "retrieved_chunks": [
+        {
+          "source_type": "kev",
+          "record_id": "CVE-2025-0282",
+          "section_ref": "required_action:0",
+          "similarity": 1.0
+        }
+      ],
+      "answer": "Retrieved vulnerability information:\n\n[S1]\nCVE ID: CVE-2025-0282\nDate Added to CISA KEV: 2025-01-08\nRemediation Due Date: 2025-01-15",
+      "insufficient_evidence": false,
+      "expected": [
+        {
+          "source_type": "kev",
+          "record_id": "CVE-2025-0282"
+        }
+      ],
+      "expected_facts": [
+        "2025-01-15"
+      ],
+      "answer_evaluation": {
+        "matched_facts": [
+          "2025-01-15"
+        ],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [
+        {
+          "citation_id": "S1",
+          "source_type": "kev",
+          "record_id": "CVE-2025-0282",
+          "section_ref": "structured_record",
+          "similarity": 1.0,
+          "excerpt": "CVE ID: CVE-2025-0282\nDate Added to CISA KEV: 2025-01-08\nRemediation Due Date: 2025-01-15"
+        }
+      ],
+      "no_answer_correct": true
+    },
+    {
+      "id": "Q11",
+      "question": "Does CVE-2025-0282 have known ransomware use according to CISA KEV?",
+      "answerable": true,
+      "retrieval_hit": true,
+      "matching_rank": 1,
+      "reciprocal_rank": 1.0,
+      "retrieved_chunks": [
+        {
+          "source_type": "kev",
+          "record_id": "CVE-2025-0282",
+          "section_ref": "required_action:0",
+          "similarity": 1.0
+        }
+      ],
+      "answer": "Retrieved vulnerability information:\n\n[S1]\nCVE ID: CVE-2025-0282\nKnown Ransomware Use: True",
+      "insufficient_evidence": false,
+      "expected": [
+        {
+          "source_type": "kev",
+          "record_id": "CVE-2025-0282"
+        }
+      ],
+      "expected_facts": [
+        "true"
+      ],
+      "answer_evaluation": {
+        "matched_facts": [
+          "true"
+        ],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [
+        {
+          "citation_id": "S1",
+          "source_type": "kev",
+          "record_id": "CVE-2025-0282",
+          "section_ref": "structured_record",
+          "similarity": 1.0,
+          "excerpt": "CVE ID: CVE-2025-0282\nKnown Ransomware Use: True"
+        }
+      ],
+      "no_answer_correct": true
+    },
+    {
+      "id": "Q12",
+      "question": "What does the NVD description say about CVE-2025-0282?",
+      "answerable": true,
+      "retrieval_hit": true,
+      "matching_rank": 1,
+      "reciprocal_rank": 1.0,
+      "retrieved_chunks": [
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2025-0282",
+          "section_ref": "description:0",
+          "similarity": 1.0
+        }
+      ],
+      "answer": "Retrieved vulnerability information:\n\n[S1]\nCVE ID: CVE-2025-0282\nPublished At: 2025-01-08 23:15:09.763000+00:00\nCVSS v3.1 Score: 9.0\nNVD Description: A stack-based buffer overflow in Ivanti Connect Secure before version 22.7R2.5, Ivanti Policy Secure before version 22.7R1.2, and Ivanti Neurons for ZTA gateways before version 22.7R2.3 allows a remote unauthenticated attacker to achieve remote code execution.",
+      "insufficient_evidence": false,
+      "expected": [
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2025-0282"
+        }
+      ],
+      "expected_facts": [
+        "Ivanti Connect Secure",
+        "stack-based buffer overflow"
+      ],
+      "answer_evaluation": {
+        "matched_facts": [
+          "Ivanti Connect Secure",
+          "stack-based buffer overflow"
+        ],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [
+        {
+          "citation_id": "S1",
+          "source_type": "cve",
+          "record_id": "CVE-2025-0282",
+          "section_ref": "structured_record",
+          "similarity": 1.0,
+          "excerpt": "CVE ID: CVE-2025-0282\nPublished At: 2025-01-08 23:15:09.763000+00:00\nCVSS v3.1 Score: 9.0\nNVD Description: A stack-based buffer overflow in Ivanti Connect Secure before version 22.7R2.5, Ivanti Policy Secure before version 22.7R1.2, and Ivanti Neurons for ZTA gateways before version 22.7R2.3 allows a remote unauthenticated attacker to achieve remote code execution."
+        }
+      ],
+      "no_answer_correct": true
+    },
+    {
+      "id": "Q13",
+      "question": "What is the emergency security escalation phone number for PatchPriority?",
+      "answerable": false,
+      "retrieval_hit": null,
+      "matching_rank": null,
+      "reciprocal_rank": 0,
+      "retrieved_chunks": [
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2026-134311",
+          "section_ref": "description:0",
+          "similarity": 0.4996
+        },
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2025-48926",
+          "section_ref": "description:0",
+          "similarity": 0.4946
+        },
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2026-144640",
+          "section_ref": "description:0",
+          "similarity": 0.4769
+        },
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2026-34759",
+          "section_ref": "description:0",
+          "similarity": 0.4642
+        },
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2026-114249",
+          "section_ref": "description:0",
+          "similarity": 0.4625
+        }
+      ],
+      "answer": "Not found in the available sources. The retrieved evidence does not contain an emergency security escalation phone number.",
+      "insufficient_evidence": true,
+      "expected": [],
+      "expected_facts": [],
+      "answer_evaluation": {
+        "matched_facts": [],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [],
+      "no_answer_correct": true
+    },
+    {
+      "id": "Q14",
+      "question": "What exact Linux shell command has the infrastructure team approved for patching every production server?",
+      "answerable": false,
+      "retrieval_hit": null,
+      "matching_rank": null,
+      "reciprocal_rank": 0,
+      "retrieved_chunks": [
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2026-25143",
+          "section_ref": "description:0",
+          "similarity": 0.5028
+        },
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2025-64424",
+          "section_ref": "description:0",
+          "similarity": 0.4773
+        },
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2026-85752",
+          "section_ref": "description:0",
+          "similarity": 0.4658
+        },
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2026-93425",
+          "section_ref": "description:0",
+          "similarity": 0.4652
+        },
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2026-45630",
+          "section_ref": "description:0",
+          "similarity": 0.4614
+        }
+      ],
+      "answer": "The exact Linux shell command approved for patching every production server is not found in the available sources.",
+      "insufficient_evidence": true,
+      "expected": [],
+      "expected_facts": [],
+      "answer_evaluation": {
+        "matched_facts": [],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [],
+      "no_answer_correct": true
+    },
+    {
+      "id": "Q15",
+      "question": "Who is the currently assigned security officer responsible for approving emergency patches?",
+      "answerable": false,
+      "retrieval_hit": null,
+      "matching_rank": null,
+      "reciprocal_rank": 0,
+      "retrieved_chunks": [
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2026-114249",
+          "section_ref": "description:0",
+          "similarity": 0.551
+        },
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2024-56061",
+          "section_ref": "description:0",
+          "similarity": 0.493
+        },
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2026-43574",
+          "section_ref": "description:0",
+          "similarity": 0.4811
+        },
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2026-54104",
+          "section_ref": "description:0",
+          "similarity": 0.4811
+        },
+        {
+          "source_type": "cve",
+          "record_id": "CVE-2025-32277",
+          "section_ref": "description:0",
+          "similarity": 0.4769
+        }
+      ],
+      "answer": "Not found in the available sources. The retrieved evidence does not contain information about the currently assigned security officer responsible for approving emergency patches.",
+      "insufficient_evidence": true,
+      "expected": [],
+      "expected_facts": [],
+      "answer_evaluation": {
+        "matched_facts": [],
+        "missing_facts": [],
+        "correct": true
+      },
+      "citation_valid": true,
+      "returned_sources": [],
+      "no_answer_correct": true
+    }
+  ]
+}
