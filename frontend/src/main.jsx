@@ -1,17 +1,15 @@
-import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
+import App from "./App"
+import { AuthProvider } from "./AuthContext";
+import "./style.css"
 
-const API = import.meta.env.VITE_API_BASE_URL;
+createRoot(document.getElementById("root")).render(
+  <BrowserRouter>
+  <AuthProvider>
+    <App />
+  </AuthProvider>
+  </BrowserRouter>
+);
 
-function App() {
-  const [status, setStatus] = useState("checking...");
-  useEffect(() => {
-    fetch(`${API}/health`)
-      .then((r) => r.json())
-      .then((d) => setStatus(d.status))
-      .catch(() => setStatus("backend unreachable"));
-  }, []);
-  return <h1>PatchPriority - backend: {status}</h1>;
-}
 
-createRoot(document.getElementById("root")).render(<App />);
